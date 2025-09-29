@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐾 Descubre Tu Mascota Ideal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .option-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .option-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .option-card.selected {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            transform: scale(1.05);
+        }
+        
+        .progress-bar {
+            transition: width 0.5s ease;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.6s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .bounce {
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8 fade-in">
+            <h1 class="text-4xl md:text-6xl font-bold text-white mb-4">
+                🐾 Descubre Tu Mascota Ideal
+            </h1>
+            <p class="text-xl text-white opacity-90 max-w-2xl mx-auto">
+                Responde estas preguntas y descubre cuál de las 50 razas de perros y gatos se adapta perfectamente a tu estilo de vida
+            </p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="max-w-4xl mx-auto mb-8" id="progressContainer" style="display: none;">
+            <div class="bg-white bg-opacity-20 rounded-full h-3">
+                <div class="progress-bar bg-white rounded-full h-3" id="progressBar" style="width: 0%"></div>
+            </div>
+            <p class="text-white text-center mt-2" id="progressText">Pregunta 1 de 15</p>
+        </div>
+
+        <!-- Start Screen -->
+        <div class="max-w-2xl mx-auto text-center" id="startScreen">
+            <div class="bg-white rounded-3xl p-8 shadow-2xl card-hover">
+                <div class="text-6xl mb-6 bounce">🎯</div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">¡Comencemos!</h2>
+                <p class="text-gray-600 mb-8 text-lg">
+                    Te haremos 15 preguntas sobre tu personalidad, estilo de vida y preferencias para encontrar tu compañero perfecto entre <strong>50 razas diferentes</strong> de perros y gatos.
+                </p>
+                <button onclick="startQuiz()" class="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-8 py-4 rounded-full text-xl font-semibold hover:from-purple-600 hover:to-pink-600 transform hover:scale-105 transition-all duration-300 shadow-lg">
+                    Comenzar Quiz 🚀
+                </button>
+            </div>
+        </div>
+
+        <!-- Quiz Container -->
+        <div class="max-w-4xl mx-auto" id="quizContainer" style="display: none;">
+            <div class="bg-white rounded-3xl p-8 shadow-2xl fade-in">
+                <div class="text-center mb-8">
+                    <h2 class="text-2xl md:text-3xl font-bold text-gray-800 mb-4" id="questionTitle"></h2>
+                    <p class="text-gray-600 text-lg" id="questionSubtitle"></p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="optionsContainer">
+                    <!-- Options will be inserted here -->
+                </div>
+                
+                <div class="text-center mt-8">
+                    <button onclick="nextQuestion()" id="nextButton" class="bg-gradient-to-r from-blue-500 to-purple-500 text-white px-8 py-3 rounded-full text-lg font-semibold hover:from-blue-600 hover:to-purple-600 transform hover:scale-105 transition-all duration-300 shadow-lg opacity-50 cursor-not-allowed" disabled>
+                        Siguiente Pregunta ➡️
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div class="max-w-4xl mx-auto" id="resultsScreen" style="display: none;">
+            <div class="bg-white rounded-3xl p-8 shadow-2xl fade-in">
+                <div class="text-center mb-8">
+                    <div class="text-6xl mb-4" id="resultEmoji"></div>
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">¡Tu Mascota Ideal!</h2>
+                    <h3 class="text-2xl font-semibold text-purple-600 mb-4" id="resultBreed"></h3>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <h4 class="text-xl font-bold text-gray-800 mb-4">🌟 Características</h4>
+                        <ul class="space-y-2" id="resultCharacteristics">
+                            <!-- Characteristics will be inserted here -->
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h4 class="text-xl font-bold text-gray-800 mb-4">💡 Por qué es perfecto para ti</h4>
+                        <p class="text-gray-600 leading-relaxed" id="resultReason"></p>
+                    </div>
+                </div>
+                
+                <div class="bg-gradient-to-r from-purple-50 to-pink-50 rounded-2xl p-6 mt-8">
+                    <h4 class="text-xl font-bold text-gray-800 mb-3">📋 Cuidados importantes</h4>
+                    <ul class="space-y-2" id="resultCare">
+                        <!-- Care tips will be inserted here -->
+                    </ul>
+                </div>
+                
+                <div class="text-center mt-8">
+                    <button onclick="restartQuiz()" class="bg-gradient-to-r from-green-500 to-blue-500 text-white px-8 py-3 rounded-full text-lg font-semibold hover:from-green-600 hover:to-blue-600 transform hover:scale-105 transition-all duration-300 shadow-lg">
+                        Hacer Quiz Nuevamente 🔄
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                title: "¿Cuál es tu estilo de vida principal?",
+                subtitle: "Esto determina el nivel de actividad que necesita tu mascota",
+                options: [
+                    { text: "🏃‍♂️ Atlético - Correr, hiking, deportes diarios", value: "athletic", emoji: "🏃‍♂️" },
+                    { text: "🚶‍♀️ Activo - Caminatas largas, ejercicio regular", value: "active", emoji: "🚶‍♀️" },
+                    { text: "🚶 Moderado - Paseos ocasionales, algo de ejercicio", value: "moderate", emoji: "🚶" },
+                    { text: "🛋️ Sedentario - Prefiero actividades en casa", value: "sedentary", emoji: "🛋️" }
+                ]
+            },
+            {
+                title: "¿Cuántas horas trabajas fuera de casa?",
+                subtitle: "Importante para saber cuánto tiempo estará sola tu mascota",
+                options: [
+                    { text: "🏠 Trabajo desde casa o estoy siempre", value: "home_always", emoji: "🏠" },
+                    { text: "⏰ 4-6 horas fuera de casa", value: "part_time", emoji: "⏰" },
+                    { text: "🕘 8-9 horas (jornada completa)", value: "full_time", emoji: "🕘" },
+                    { text: "🌙 10+ horas o turnos nocturnos", value: "long_hours", emoji: "🌙" }
+                ]
+            },
+            {
+                title: "¿Cuál es tu situación de vivienda actual?",
+                subtitle: "El espacio y tipo de hogar influye en la elección",
+                options: [
+                    { text: "🏡 Casa grande con jardín amplio", value: "large_house", emoji: "🏡" },
+                    { text: "🏠 Casa mediana con patio", value: "medium_house", emoji: "🏠" },
+                    { text: "🏢 Apartamento grande (3+ habitaciones)", value: "large_apt", emoji: "🏢" },
+                    { text: "🏬 Apartamento pequeño (1-2 habitaciones)", value: "small_apt", emoji: "🏬" }
+                ]
+            },
+            {
+                title: "¿Tienes experiencia previa con mascotas?",
+                subtitle: "Esto determina qué tan independiente o fácil debe ser tu mascota",
+                options: [
+                    { text: "🎓 Experto - He criado y entrenado mascotas", value: "expert", emoji: "🎓" },
+                    { text: "📚 Experimentado - He tenido varias mascotas", value: "experienced", emoji: "📚" },
+                    { text: "🌱 Básico - Tuve mascotas de niño/adolescente", value: "basic", emoji: "🌱" },
+                    { text: "✨ Novato - Esta será mi primera mascota", value: "beginner", emoji: "✨" }
+                ]
+            },
+            {
+                title: "¿Cuál es tu presupuesto mensual realista?",
+                subtitle: "Incluye comida, veterinario, accesorios y emergencias",
+                options: [
+                    { text: "💰 Premium ($200+ USD) - Sin límites", value: "premium", emoji: "💰" },
+                    { text: "💵 Alto ($100-200 USD) - Cómodo", value: "high", emoji: "💵" },
+                    { text: "💳 Medio ($50-100 USD) - Ajustado pero viable", value: "medium", emoji: "💳" },
+                    { text: "🪙 Básico ($20-50 USD) - Muy limitado", value: "basic", emoji: "🪙" }
+                ]
+            },
+            {
+                title: "¿Qué tipo de compañía buscas?",
+                subtitle: "Define la personalidad y rol que quieres en tu mascota",
+                options: [
+                    { text: "🎾 Compañero activo para aventuras", value: "adventure_buddy", emoji: "🎾" },
+                    { text: "🤗 Compañía cariñosa y reconfortante", value: "emotional_support", emoji: "🤗" },
+                    { text: "🛡️ Protector leal de la familia", value: "guardian", emoji: "🛡️" },
+                    { text: "🧘 Presencia tranquila e independiente", value: "calm_presence", emoji: "🧘" }
+                ]
+            },
+            {
+                title: "¿Cómo es tu tolerancia al ruido y desorden?",
+                subtitle: "Algunas mascotas son más ruidosas y desordenadas",
+                options: [
+                    { text: "🔊 Alta - No me molesta nada", value: "high_tolerance", emoji: "🔊" },
+                    { text: "🔉 Media - Algo de ruido está bien", value: "medium_tolerance", emoji: "🔉" },
+                    { text: "🔇 Baja - Prefiero tranquilidad", value: "low_tolerance", emoji: "🔇" },
+                    { text: "🤫 Muy baja - Necesito silencio y orden", value: "very_low", emoji: "🤫" }
+                ]
+            },
+            {
+                title: "¿Tienes restricciones de salud o alergias?",
+                subtitle: "Importante para elegir la raza más compatible",
+                options: [
+                    { text: "🌿 Sin restricciones - Cualquier mascota", value: "no_restrictions", emoji: "🌿" },
+                    { text: "🤧 Alergias leves - Prefiero pelo corto", value: "mild_allergies", emoji: "🤧" },
+                    { text: "😷 Alergias severas - Solo hipoalergénicos", value: "severe_allergies", emoji: "😷" },
+                    { text: "🦴 Limitaciones físicas - Mascota tranquila", value: "physical_limits", emoji: "🦴" }
+                ]
+            },
+            {
+                title: "¿Tienes otros animales en casa?",
+                subtitle: "La socialización con otras mascotas es importante",
+                options: [
+                    { text: "🐕🐱 Sí, varios perros y/o gatos", value: "multiple_pets", emoji: "🐕🐱" },
+                    { text: "🐕 Sí, un perro", value: "one_dog", emoji: "🐕" },
+                    { text: "🐱 Sí, un gato", value: "one_cat", emoji: "🐱" },
+                    { text: "🚫 No, será mi única mascota", value: "no_pets", emoji: "🚫" }
+                ]
+            },
+            {
+                title: "¿Hay niños en tu hogar?",
+                subtitle: "Algunas razas son mejores con niños que otras",
+                options: [
+                    { text: "👶 Sí, bebés o niños pequeños (0-5 años)", value: "young_kids", emoji: "👶" },
+                    { text: "🧒 Sí, niños escolares (6-12 años)", value: "school_kids", emoji: "🧒" },
+                    { text: "👦 Sí, adolescentes (13+ años)", value: "teenagers", emoji: "👦" },
+                    { text: "👥 No, solo adultos", value: "adults_only", emoji: "👥" }
+                ]
+            },
+            {
+                title: "¿Qué tan importante es el entrenamiento?",
+                subtitle: "Algunas razas necesitan más entrenamiento que otras",
+                options: [
+                    { text: "🎯 Muy importante - Quiero entrenar trucos avanzados", value: "high_training", emoji: "🎯" },
+                    { text: "📋 Importante - Comandos básicos y buenos modales", value: "medium_training", emoji: "📋" },
+                    { text: "🤷 Poco importante - Solo lo básico", value: "low_training", emoji: "🤷" },
+                    { text: "😌 Nada importante - Prefiero personalidad natural", value: "no_training", emoji: "😌" }
+                ]
+            },
+            {
+                title: "¿Cuánto tiempo puedes dedicar al cuidado diario?",
+                subtitle: "Cepillado, ejercicio, juegos y atención general",
+                options: [
+                    { text: "⏰ 3+ horas - Tengo mucho tiempo libre", value: "high_time", emoji: "⏰" },
+                    { text: "🕐 1-3 horas - Tiempo moderado", value: "medium_time", emoji: "🕐" },
+                    { text: "⏱️ 30-60 minutos - Tiempo limitado", value: "low_time", emoji: "⏱️" },
+                    { text: "⚡ Menos de 30 minutos - Muy ocupado", value: "minimal_time", emoji: "⚡" }
+                ]
+            },
+            {
+                title: "¿Qué clima predomina en tu zona?",
+                subtitle: "Algunas razas se adaptan mejor a ciertos climas",
+                options: [
+                    { text: "🌡️ Muy caluroso - Tropical/desértico", value: "very_hot", emoji: "🌡️" },
+                    { text: "☀️ Cálido - Templado con veranos calurosos", value: "warm", emoji: "☀️" },
+                    { text: "🌤️ Templado - Clima moderado todo el año", value: "temperate", emoji: "🌤️" },
+                    { text: "❄️ Frío - Inviernos largos y fríos", value: "cold", emoji: "❄️" }
+                ]
+            },
+            {
+                title: "¿Qué tan social eres con otras personas?",
+                subtitle: "Esto influye en qué tan sociable debe ser tu mascota",
+                options: [
+                    { text: "🎉 Muy social - Muchas visitas y salidas", value: "very_social", emoji: "🎉" },
+                    { text: "👥 Social - Visitas regulares de amigos/familia", value: "social", emoji: "👥" },
+                    { text: "🏠 Poco social - Ocasionales visitas", value: "somewhat_social", emoji: "🏠" },
+                    { text: "🔒 Privado - Raramente recibo visitas", value: "private", emoji: "🔒" }
+                ]
+            },
+            {
+                title: "¿Cuál es tu principal motivación para tener mascota?",
+                subtitle: "Esto nos ayuda a encontrar el compañero perfecto",
+                options: [
+                    { text: "❤️ Compañía emocional y amor incondicional", value: "emotional", emoji: "❤️" },
+                    { text: "🏃 Motivación para ejercitarme más", value: "fitness", emoji: "🏃" },
+                    { text: "🛡️ Seguridad y protección del hogar", value: "security", emoji: "🛡️" },
+                    { text: "🎓 Enseñar responsabilidad a los niños", value: "education", emoji: "🎓" }
+                ]
+            }
+        ];
+
+        const petProfiles = {
+            // PERROS
+            golden_retriever: {
+                name: "Golden Retriever",
+                emoji: "🐕",
+                type: "Perro",
+                characteristics: [
+                    "Muy amigable y sociable con todos",
+                    "Excelente con niños de todas las edades",
+                    "Inteligente y fácil de entrenar",
+                    "Necesita ejercicio regular y estimulación",
+                    "Pelo largo que requiere cepillado frecuente",
+                    "Muy leal y protector de la familia"
+                ],
+                reason: "Perfecto para familias activas que buscan un compañero leal y cariñoso. Su naturaleza gentil, amor por el ejercicio y paciencia infinita con niños coinciden perfectamente con tu estilo de vida familiar y activo.",
+                care: [
+                    "Ejercicio diario de 1-2 horas mínimo",
+                    "Cepillado 3-4 veces por semana obligatorio",
+                    "Revisiones veterinarias cada 6 meses",
+                    "Dieta balanceada para perros grandes activos",
+                    "Entrenamiento de obediencia desde cachorro"
+                ]
+            },
+            labrador: {
+                name: "Labrador Retriever",
+                emoji: "🦮",
+                type: "Perro",
+                characteristics: [
+                    "Extremadamente energético y juguetón",
+                    "Muy inteligente y obediente",
+                    "Excelente nadador natural",
+                    "Amigable con otros animales y personas",
+                    "Fácil de entrenar para múltiples tareas",
+                    "Requiere mucha actividad física"
+                ],
+                reason: "Ideal para personas muy activas que disfrutan de aventuras al aire libre. Su energía inagotable, inteligencia y lealtad harán de cada día una nueva aventura llena de diversión y ejercicio.",
+                care: [
+                    "Ejercicio intenso diario de 2+ horas",
+                    "Entrenamiento mental y físico regular",
+                    "Cepillado semanal durante muda",
+                    "Control estricto de peso y dieta",
+                    "Actividades acuáticas recomendadas"
+                ]
+            },
+            german_shepherd: {
+                name: "Pastor Alemán",
+                emoji: "🐕‍🦺",
+                type: "Perro",
+                characteristics: [
+                    "Extremadamente leal y protector",
+                    "Muy inteligente y versátil",
+                    "Excelente perro guardián",
+                    "Necesita liderazgo firme pero justo",
+                    "Requiere socialización temprana",
+                    "Energético y atlético"
+                ],
+                reason: "Perfecto para personas experimentadas que buscan un compañero leal y protector. Su inteligencia excepcional y instinto guardián lo hacen ideal para familias que valoran la seguridad y tienen experiencia con perros grandes.",
+                care: [
+                    "Ejercicio intenso diario obligatorio",
+                    "Entrenamiento profesional recomendado",
+                    "Cepillado diario durante épocas de muda",
+                    "Socialización constante desde cachorro",
+                    "Revisiones de caderas y codos regulares"
+                ]
+            },
+            french_bulldog: {
+                name: "Bulldog Francés",
+                emoji: "🐶",
+                type: "Perro",
+                characteristics: [
+                    "Tamaño compacto ideal para apartamentos",
+                    "Personalidad tranquila pero juguetona",
+                    "Muy cariñoso y apegado a su familia",
+                    "Bajo mantenimiento de ejercicio",
+                    "Puede tener problemas respiratorios",
+                    "Excelente compañero de sofá"
+                ],
+                reason: "Perfecto para tu estilo de vida urbano y tranquilo. Su tamaño manejable, necesidades moderadas de ejercicio y personalidad cariñosa lo hacen ideal para apartamentos y personas con horarios ocupados.",
+                care: [
+                    "Caminatas cortas y suaves diarias",
+                    "Cuidado especial en clima caluroso",
+                    "Limpieza regular de arrugas faciales",
+                    "Dieta controlada para evitar sobrepeso",
+                    "Monitoreo de problemas respiratorios"
+                ]
+            },
+            border_collie: {
+                name: "Border Collie",
+                emoji: "🐕‍🦺",
+                type: "Perro",
+                characteristics: [
+                    "Extremadamente inteligente y astuto",
+                    "Muy energético y atlético",
+                    "Necesita estimulación mental constante",
+                    "Excelente para deportes caninos",
+                    "Instinto de pastoreo muy fuerte",
+                    "Requiere dueño experimentado y activo"
+                ],
+                reason: "Para personas muy activas y experimentadas que buscan un desafío. Su inteligencia excepcional y energía infinita necesitan un dueño comprometido que pueda proporcionarle ejercicio físico y mental intenso diariamente.",
+                care: [
+                    "Ejercicio intenso 2-3 horas diarias",
+                    "Entrenamiento mental diario obligatorio",
+                    "Cepillado regular para evitar nudos",
+                    "Actividades de pastoreo o agilidad",
+                    "Socialización para controlar instintos"
+                ]
+            },
+            husky: {
+                name: "Husky Siberiano",
+                emoji: "🐺",
+                type: "Perro",
+                characteristics: [
+                    "Extremadamente energético y resistente",
+                    "Independiente y algo testarudo",
+                    "Excelente para climas fríos",
+                    "Muy vocal y 'hablador'",
+                    "Necesita mucho ejercicio y espacio",
+                    "Tendencia a escaparse si se aburre"
+                ],
+                reason: "Ideal para personas muy activas en climas fríos que buscan un compañero de aventuras. Su resistencia, belleza y personalidad única son perfectas para quienes disfrutan de actividades al aire libre intensas.",
+                care: [
+                    "Ejercicio extremo diario (3+ horas)",
+                    "Cepillado intensivo durante muda",
+                    "Patio seguro y bien cercado",
+                    "Actividades de trineo o canicross",
+                    "Paciencia para entrenamiento constante"
+                ]
+            },
+            pug: {
+                name: "Pug",
+                emoji: "🐕",
+                type: "Perro",
+                characteristics: [
+                    "Pequeño pero con gran personalidad",
+                    "Muy sociable y amigable",
+                    "Bueno con niños y otros animales",
+                    "Ejercicio moderado suficiente",
+                    "Propenso a problemas respiratorios",
+                    "Personalidad divertida y payasesca"
+                ],
+                reason: "Perfecto equilibrio entre compañía y bajo mantenimiento. Su personalidad alegre, tamaño manejable y naturaleza adaptable se ajustan perfectamente a tu rutina sin ser demasiado demandante.",
+                care: [
+                    "Caminatas diarias moderadas",
+                    "Cuidado especial de pliegues faciales",
+                    "Control estricto de peso",
+                    "Evitar ejercicio en calor extremo",
+                    "Monitoreo de problemas respiratorios"
+                ]
+            },
+            chihuahua: {
+                name: "Chihuahua",
+                emoji: "🐕",
+                type: "Perro",
+                characteristics: [
+                    "Muy pequeño pero valiente",
+                    "Extremadamente leal a una persona",
+                    "Puede ser territorial y protector",
+                    "Perfecto para espacios muy pequeños",
+                    "Sensible al frío",
+                    "Personalidad grande en cuerpo pequeño"
+                ],
+                reason: "Perfecto para personas que viven solas en espacios pequeños y buscan un compañero leal y protector. Su tamaño diminuto y gran personalidad lo hacen ideal para apartamentos y personas mayores.",
+                care: [
+                    "Ejercicio mínimo pero regular",
+                    "Protección contra el frío",
+                    "Socialización temprana importante",
+                    "Cuidado dental regular",
+                    "Supervisión con niños pequeños"
+                ]
+            },
+            rottweiler: {
+                name: "Rottweiler",
+                emoji: "🐕‍🦺",
+                type: "Perro",
+                characteristics: [
+                    "Muy poderoso y protector",
+                    "Leal y devoto a su familia",
+                    "Requiere socialización temprana",
+                    "Inteligente y entrenable",
+                    "Necesita liderazgo firme",
+                    "Excelente perro guardián"
+                ],
+                reason: "Ideal para personas experimentadas que buscan un protector leal y poderoso. Su devoción familiar y instintos protectores naturales lo hacen perfecto para quienes valoran la seguridad y tienen experiencia con razas grandes.",
+                care: [
+                    "Ejercicio diario intenso obligatorio",
+                    "Entrenamiento de obediencia desde cachorro",
+                    "Socialización constante y temprana",
+                    "Liderazgo consistente y firme",
+                    "Revisiones veterinarias regulares"
+                ]
+            },
+            doberman: {
+                name: "Doberman Pinscher",
+                emoji: "🐕‍🦺",
+                type: "Perro",
+                characteristics: [
+                    "Elegante y atlético",
+                    "Muy inteligente y alerta",
+                    "Leal y protector de la familia",
+                    "Energético y necesita ejercicio",
+                    "Sensible y cariñoso con su familia",
+                    "Excelente perro guardián"
+                ],
+                reason: "Perfecto para personas activas y experimentadas que buscan un compañero elegante y protector. Su combinación de inteligencia, lealtad y elegancia lo hace ideal para familias que valoran tanto la compañía como la protección.",
+                care: [
+                    "Ejercicio diario intenso de 2+ horas",
+                    "Entrenamiento mental y físico regular",
+                    "Socialización temprana importante",
+                    "Protección en climas fríos",
+                    "Revisiones cardíacas regulares"
+                ]
+            },
+            bulldog_ingles: {
+                name: "Bulldog Inglés",
+                emoji: "🐕",
+                type: "Perro",
+                characteristics: [
+                    "Muy tranquilo y relajado",
+                    "Excelente para apartamentos",
+                    "Bueno con niños y otros animales",
+                    "Bajo nivel de ejercicio requerido",
+                    "Propenso a problemas respiratorios",
+                    "Personalidad gentil y paciente"
+                ],
+                reason: "Ideal para personas que buscan un compañero tranquilo y de bajo mantenimiento. Su naturaleza relajada y necesidades mínimas de ejercicio lo hacen perfecto para estilos de vida sedentarios y espacios pequeños.",
+                care: [
+                    "Ejercicio muy ligero y corto",
+                    "Cuidado especial en clima caluroso",
+                    "Limpieza regular de arrugas",
+                    "Control estricto de peso",
+                    "Monitoreo respiratorio constante"
+                ]
+            },
+            beagle: {
+                name: "Beagle",
+                emoji: "🐕",
+                type: "Perro",
+                characteristics: [
+                    "Muy amigable y sociable",
+                    "Excelente con niños",
+                    "Instinto de caza muy fuerte",
+                    "Vocal y puede ladrar mucho",
+                    "Tamaño mediano ideal",
+                    "Muy curioso y explorador"
+                ],
+                reason: "Perfecto para familias activas con niños que buscan un compañero aventurero. Su naturaleza amigable, tamaño manejable y amor por la exploración lo hacen ideal para hogares con mucha actividad y aventuras.",
+                care: [
+                    "Ejercicio diario moderado a intenso",
+                    "Correa obligatoria por instinto de caza",
+                    "Entrenamiento para controlar ladridos",
+                    "Estimulación mental con juegos de olfato",
+                    "Control de peso por tendencia a sobrepeso"
+                ]
+            },
+            cocker_spaniel: {
+                name: "Cocker Spaniel",
+                emoji: "🐕",
+                type: "Perro",
+                characteristics: [
+                    "Muy cariñoso y gentil",
+                    "Excelente con niños",
+                    "Pelo largo que requiere cuidado",
+                    "Energético pero manejable",
+                    "Inteligente y entrenable",
+                    "Puede ser algo sensible"
+                ],
+                reason: "Ideal para familias que buscan un perro cariñoso y de tamaño mediano. Su naturaleza gentil, belleza y temperamento equilibrado lo hacen perfecto para hogares con niños que pueden dedicar tiempo al cuidado de su pelaje.",
+                care: [
+                    "Ejercicio diario moderado",
+                    "Cepillado diario obligatorio",
+                    "Limpieza regular de orejas",
+                    "Cortes de pelo profesionales regulares",
+                    "Entrenamiento positivo y gentil"
+                ]
+            },
+            dalmatian: {
+                name: "Dálmata",
+                emoji: "🐕",
+                type: "Perro",
+                characteristics: [
+                    "Muy energético y atlético",
+                    "Patrón de manchas único",
+                    "Inteligente pero independiente",
+                    "Necesita mucho ejercicio",
+                    "Bueno con niños mayores",
+                    "Puede ser algo testarudo"
+                ],
+                reason: "Perfecto para personas muy activas que buscan un compañero único y llamativo. Su energía alta y necesidad de ejercicio intenso lo hacen ideal para corredores y personas que disfrutan de actividades al aire libre constantes.",
+                care: [
+                    "Ejercicio intenso diario de 2+ horas",
+                    "Entrenamiento consistente y paciente",
+                    "Cepillado regular para controlar muda",
+                    "Dieta especial baja en purinas",
+                    "Socialización temprana importante"
+                ]
+            },
+            boxer: {
+                name: "Boxer",
+                emoji: "🥊",
+                type: "Perro",
+                characteristics: [
+                    "Muy juguetón y energético",
+                    "Excelente con niños",
+                    "Protector pero amigable",
+                    "Inteligente y leal",
+                    "Necesita ejercicio regular",
+                    "Personalidad payasesca"
+                ],
+                reason: "Ideal para familias activas con niños que buscan un protector juguetón. Su combinación de energía, lealtad y naturaleza protectora pero amigable lo hace perfecto para hogares dinámicos que valoran tanto la diversión como la seguridad.",
+                care: [
+                    "Ejercicio diario intenso",
+                    "Entrenamiento de obediencia temprano",
+                    "Cuidado especial en clima caluroso",
+                    "Socialización con otros perros",
+                    "Revisiones cardíacas regulares"
+                ]
+            },
+            shih_tzu: {
+                name: "Shih Tzu",
+                emoji: "🐕",
+                type: "Perro",
+                characteristics: [
+                    "Muy cariñoso y amigable",
+                    "Excelente para apartamentos",
+                    "Pelo largo hermoso que requiere cuidado",
+                    "Bueno con niños y otros animales",
+                    "Ejercicio mínimo requerido",
+                    "Personalidad alegre y confiada"
+                ],
+                reason: "Perfecto para personas que buscan un compañero pequeño, cariñoso y de bajo mantenimiento en ejercicio. Su naturaleza amigable y tamaño ideal para apartamentos lo hacen perfecto para estilos de vida más relajados.",
+                care: [
+                    "Cepillado diario obligatorio",
+                    "Ejercicio ligero diario",
+                    "Limpieza regular de ojos",
+                    "Cortes de pelo profesionales regulares",
+                    "Cuidado dental regular"
+                ]
+            },
+            yorkshire_terrier: {
+                name: "Yorkshire Terrier",
+                emoji: "🐕",
+                type: "Perro",
+                characteristics: [
+                    "Muy pequeño pero valiente",
+                    "Pelo sedoso que requiere cuidado",
+                    "Personalidad grande en cuerpo pequeño",
+                    "Puede ser territorial",
+                    "Excelente perro de alerta",
+                    "Leal a su familia"
+                ],
+                reason: "Ideal para personas que viven en espacios pequeños pero quieren un perro con personalidad fuerte. Su tamaño diminuto combinado con su valentía y lealtad lo hace perfecto para apartamentos y personas que buscan un compañero protector pequeño.",
+                care: [
+                    "Ejercicio mínimo pero regular",
+                    "Cepillado diario del pelaje",
+                    "Cuidado dental regular importante",
+                    "Protección contra el frío",
+                    "Socialización temprana para evitar agresividad"
+                ]
+            },
+            maltese: {
+                name: "Maltés",
+                emoji: "🐕",
+                type: "Perro",
+                characteristics: [
+                    "Muy pequeño y elegante",
+                    "Pelo blanco sedoso hermoso",
+                    "Muy cariñoso y gentil",
+                    "Excelente perro de compañía",
+                    "Hipoalergénico",
+                    "Bueno con niños gentiles"
+                ],
+                reason: "Perfecto para personas que buscan un compañero pequeño, elegante y hipoalergénico. Su naturaleza gentil y pelaje que no produce alergias lo hace ideal para personas sensibles que viven en espacios pequeños.",
+                care: [
+                    "Cepillado diario obligatorio",
+                    "Ejercicio muy ligero",
+                    "Limpieza regular de ojos",
+                    "Cortes de pelo profesionales",
+                    "Protección contra temperaturas extremas"
+                ]
+            },
+            schnauzer: {
+                name: "Schnauzer Miniatura",
+                emoji: "🐕",
+                type: "Perro",
+                characteristics: [
+                    "Muy inteligente y alerta",
+                    "Excelente perro guardián pequeño",
+                    "Hipoalergénico",
+                    "Energético pero manejable",
+                    "Leal y protector",
+                    "Bigote característico adorable"
+                ],
+                reason: "Ideal para personas que buscan un perro pequeño pero con personalidad de guardián. Su inteligencia, naturaleza hipoalergénica y instintos protectores lo hacen perfecto para apartamentos donde se valora tanto la compañía como la seguridad.",
+                care: [
+                    "Ejercicio diario moderado",
+                    "Cepillado regular para evitar nudos",
+                    "Cortes de pelo profesionales regulares",
+                    "Entrenamiento mental regular",
+                    "Limpieza de barba después de comer"
+                ]
+            },
+            akita: {
+                name: "Akita",
+                emoji: "🐕",
+                type: "Perro",
+                characteristics: [
+                    "Muy leal y digno",
+                    "Independiente y reservado",
+                    "Excelente perro guardián",
+                    "Requiere dueño experimentado",
+                    "Puede ser agresivo con otros perros",
+                    "Muy limpio y silencioso"
+                ],
+                reason: "Perfecto para personas experimentadas que buscan un compañero leal y digno. Su naturaleza independiente, lealtad excepcional y instintos protectores lo hacen ideal para dueños que valoran un perro más reservado pero profundamente devoto.",
+                care: [
+                    "Ejercicio diario moderado",
+                    "Socialización temprana crucial",
+                    "Entrenamiento firme pero respetuoso",
+                    "Cepillado regular durante muda",
+                    "Supervisión con otros animales"
+                ]
+            },
+            shiba_inu: {
+                name: "Shiba Inu",
+                emoji: "🐕",
+                type: "Perro",
+                characteristics: [
+                    "Independiente y confiado",
+                    "Muy limpio y silencioso",
+                    "Personalidad similar a gatos",
+                    "Puede ser testarudo",
+                    "Hermoso y compacto",
+                    "Leal pero no pegajoso"
+                ],
+                reason: "Ideal para personas que quieren un perro con personalidad más independiente, similar a un gato. Su naturaleza limpia, silenciosa y autosuficiente lo hace perfecto para personas que valoran la compañía sin dependencia excesiva.",
+                care: [
+                    "Ejercicio diario moderado",
+                    "Entrenamiento paciente y consistente",
+                    "Cepillado regular durante muda",
+                    "Socialización temprana importante",
+                    "Patio seguro por tendencia a escapar"
+                ]
+            },
+            weimaraner: {
+                name: "Weimaraner",
+                emoji: "🐕",
+                type: "Perro",
+                characteristics: [
+                    "Muy energético y atlético",
+                    "Inteligente y versátil",
+                    "Pelaje gris plateado único",
+                    "Necesita mucho ejercicio",
+                    "Puede sufrir ansiedad por separación",
+                    "Excelente para deportes caninos"
+                ],
+                reason: "Perfecto para personas muy activas que buscan un compañero atlético y elegante. Su energía alta, inteligencia y belleza única lo hacen ideal para personas que disfrutan de actividades al aire libre intensas y deportes caninos.",
+                care: [
+                    "Ejercicio intenso diario de 2+ horas",
+                    "Estimulación mental constante",
+                    "Compañía frecuente para evitar ansiedad",
+                    "Entrenamiento de obediencia regular",
+                    "Actividades de caza o deportes caninos"
+                ]
+            },
+            vizsla: {
+                name: "Vizsla",
+                emoji: "🐕",
+                type: "Perro",
+                characteristics: [
+                    "Muy cariñoso y pegajoso",
+                    "Extremadamente energético",
+                    "Pelaje dorado hermoso",
+                    "Muy inteligente y entrenable",
+                    "Necesita mucha compañía",
+                    "Excelente para familias activas"
+                ],
+                reason: "Ideal para familias muy activas que buscan un compañero cariñoso y energético. Su naturaleza afectuosa, energía alta y necesidad de compañía constante lo hace perfecto para hogares donde siempre hay alguien presente y activo.",
+                care: [
+                    "Ejercicio intenso diario de 2+ horas",
+                    "Compañía constante necesaria",
+                    "Entrenamiento mental y físico regular",
+                    "Cepillado mínimo pero regular",
+                    "Actividades de caza o deportes"
+                ]
+            },
+            great_dane: {
+                name: "Gran Danés",
+                emoji: "🐕",
+                type: "Perro",
+                characteristics: [
+                    "Gigante gentil y cariñoso",
+                    "Sorprendentemente tranquilo en casa",
+                    "Excelente con niños",
+                    "Necesita espacio por su tamaño",
+                    "Vida útil más corta",
+                    "Muy leal y protector"
+                ],
+                reason: "Perfecto para personas con espacio amplio que buscan un gigante gentil. Su naturaleza calmada en casa, amor por los niños y personalidad gentil lo hacen ideal para familias con espacio que valoran un protector cariñoso de gran tamaño.",
+                care: [
+                    "Ejercicio moderado para proteger articulaciones",
+                    "Dieta especial para razas gigantes",
+                    "Espacio amplio interior necesario",
+                    "Revisiones veterinarias frecuentes",
+                    "Cuidado especial durante crecimiento"
+                ]
+            },
+            saint_bernard: {
+                name: "San Bernardo",
+                emoji: "🐕",
+                type: "Perro",
+                characteristics: [
+                    "Gigante gentil extremadamente cariñoso",
+                    "Excelente con niños",
+                    "Muy tranquilo y paciente",
+                    "Babea considerablemente",
+                    "Excelente para climas fríos",
+                    "Instinto de rescate natural"
+                ],
+                reason: "Ideal para familias con espacio amplio en climas fríos que buscan el compañero más gentil posible. Su naturaleza extremadamente paciente, amor por los niños y temperamento calmado lo hacen perfecto para hogares grandes y tranquilos.",
+                care: [
+                    "Ejercicio ligero a moderado",
+                    "Cepillado regular del pelaje largo",
+                    "Limpieza frecuente de baba",
+                    "Dieta controlada para evitar sobrepeso",
+                    "Protección en climas calurosos"
+                ]
+            },
+            australian_shepherd: {
+                name: "Pastor Australiano",
+                emoji: "🐕‍🦺",
+                type: "Perro",
+                characteristics: [
+                    "Muy inteligente y energético",
+                    "Pelaje hermoso y colorido",
+                    "Instinto de pastoreo fuerte",
+                    "Necesita trabajo mental y físico",
+                    "Leal y protector de la familia",
+                    "Excelente para deportes caninos"
+                ],
+                reason: "Perfecto para personas muy activas y experimentadas que buscan un compañero inteligente y hermoso. Su combinación de inteligencia, energía y belleza lo hace ideal para quienes disfrutan de entrenamientos avanzados y actividades desafiantes.",
+                care: [
+                    "Ejercicio intenso diario de 2+ horas",
+                    "Estimulación mental constante obligatoria",
+                    "Cepillado regular para evitar nudos",
+                    "Actividades de pastoreo o agilidad",
+                    "Socialización para controlar instintos"
+                ]
+            },
+            bernese_mountain: {
+                name: "Boyero de Berna",
+                emoji: "🐕",
+                type: "Perro",
+                characteristics: [
+                    "Muy gentil y cariñoso",
+                    "Excelente con niños",
+                    "Pelaje tricolor hermoso",
+                    "Tranquilo pero necesita ejercicio moderado",
+                    "Vida útil más corta",
+                    "Muy leal a la familia"
+                ],
+                reason: "Ideal para familias que buscan un perro grande, gentil y hermoso. Su naturaleza extremadamente cariñosa, paciencia con niños y temperamento equilibrado lo hacen perfecto para hogares que valoran la tranquilidad y el afecto.",
+                care: [
+                    "Ejercicio moderado diario",
+                    "Cepillado regular del pelaje largo",
+                    "Protección en climas calurosos",
+                    "Dieta balanceada para razas grandes",
+                    "Revisiones veterinarias regulares"
+                ]
+            },
+            newfoundland: {
+                name: "Terranova",
+                emoji: "🐕",
+                type: "Perro",
+                characteristics: [
+                    "Gigante gentil extremadamente dulce",
+                    "Excelente nadador natural",
+                    "Muy protector con niños",
+                    "Pelaje grueso resistente al agua",
+                    "Muy tranquilo y paciente",
+                    "Instinto de rescate acuático"
+                ],
+                reason: "Perfecto para familias con acceso al agua que buscan el compañero más gentil y protector posible. Su amor por el agua, paciencia infinita con niños y naturaleza protectora lo hacen ideal para hogares cerca de lagos o playas.",
+                care: [
+                    "Ejercicio moderado, especialmente natación",
+                    "Cepillado diario del pelaje grueso",
+                    "Acceso regular al agua preferible",
+                    "Dieta controlada para razas gigantes",
+                    "Protección en climas muy calurosos"
+                ]
+            },
+            // GATOS
+            persian_cat: {
+                name: "Gato Persa",
+                emoji: "🐱",
+                type: "Gato",
+                characteristics: [
+                    "Muy tranquilo y relajado",
+                    "Pelo largo y sedoso que requiere cuidado",
+                    "Personalidad dulce y gentil",
+                    "Prefiere ambientes tranquilos",
+                    "Muy cariñoso con su familia",
+                    "Propenso a problemas oculares"
+                ],
+                reason: "Ideal para personas que buscan una compañía tranquila y elegante. Su naturaleza calmada, belleza excepcional y personalidad dulce complementan perfectamente un estilo de vida relajado y hogareño.",
+                care: [
+                    "Cepillado diario obligatorio",
+                    "Limpieza regular de ojos y cara",
+                    "Ambiente interior seguro exclusivamente",
+                    "Dieta premium para pelo saludable",
+                    "Revisiones oculares regulares"
+                ]
+            },
+            maine_coon: {
+                name: "Maine Coon",
+                emoji: "🦁",
+                type: "Gato",
+                characteristics: [
+                    "Gato grande y majestuoso",
+                    "Muy inteligente y curioso",
+                    "Personalidad similar a perros",
+                    "Sociable y juguetón",
+                    "Pelo semi-largo resistente al agua",
+                    "Excelente cazador natural"
+                ],
+                reason: "Perfecto si quieres la independencia de un gato con la personalidad sociable de un perro. Su tamaño imponente, inteligencia y carácter dulce lo hacen único entre los felinos.",
+                care: [
+                    "Cepillado 2-3 veces por semana",
+                    "Juegos interactivos diarios",
+                    "Espacio vertical amplio para trepar",
+                    "Revisiones cardíacas regulares",
+                    "Dieta para gatos grandes activos"
+                ]
+            },
+            british_shorthair: {
+                name: "British Shorthair",
+                emoji: "🐈",
+                type: "Gato",
+                characteristics: [
+                    "Independiente pero cariñoso",
+                    "Pelo corto fácil de mantener",
+                    "Personalidad tranquila y estable",
+                    "Excelente para principiantes",
+                    "Muy adaptable a diferentes situaciones",
+                    "No demasiado vocal ni demandante"
+                ],
+                reason: "Perfecto para tu primera mascota o estilo de vida ocupado. Su naturaleza independiente pero cariñosa, combinada con cuidados mínimos, lo hace ideal para personas que buscan compañía sin complicaciones.",
+                care: [
+                    "Cepillado semanal suficiente",
+                    "Juegos moderados diarios",
+                    "Dieta balanceada y controlada",
+                    "Revisiones veterinarias anuales",
+                    "Ambiente interior preferiblemente"
+                ]
+            },
+            siamese_cat: {
+                name: "Gato Siamés",
+                emoji: "🐾",
+                type: "Gato",
+                characteristics: [
+                    "Muy vocal y comunicativo",
+                    "Extremadamente inteligente y curioso",
+                    "Muy social y necesita atención",
+                    "Pelo corto y elegante",
+                    "Forma vínculos muy fuertes",
+                    "Puede ser demandante de atención"
+                ],
+                reason: "Para personas que quieren una mascota interactiva y comunicativa. Su inteligencia excepcional, personalidad vocal y necesidad de interacción social harán que nunca te sientas solo.",
+                care: [
+                    "Mucha interacción social diaria",
+                    "Juegos mentales y físicos regulares",
+                    "Cepillado mínimo pero regular",
+                    "Compañía constante o segundo gato",
+                    "Estimulación mental constante"
+                ]
+            },
+            ragdoll: {
+                name: "Ragdoll",
+                emoji: "😸",
+                type: "Gato",
+                characteristics: [
+                    "Extremadamente relajado y dócil",
+                    "Muy cariñoso y busca contacto físico",
+                    "Pelo semi-largo hermoso",
+                    "Excelente para apartamentos",
+                    "Personalidad gentil y paciente",
+                    "Se lleva bien con niños y otros animales"
+                ],
+                reason: "Perfecto para quienes buscan máxima tranquilidad y cariño. Su naturaleza extremadamente relajada, amor por los mimos y temperamento gentil coinciden perfectamente con tu búsqueda de paz y compañía amorosa.",
+                care: [
+                    "Cepillado regular para evitar nudos",
+                    "Ambiente interior seguro exclusivamente",
+                    "Mucho tiempo de caricias y mimos",
+                    "Dieta controlada para mantener peso ideal",
+                    "Supervisión al aire libre si es necesaria"
+                ]
+            },
+            bengal_cat: {
+                name: "Gato Bengalí",
+                emoji: "🐅",
+                type: "Gato",
+                characteristics: [
+                    "Muy activo y atlético",
+                    "Patrón de pelaje salvaje único",
+                    "Extremadamente inteligente",
+                    "Le encanta el agua y trepar",
+                    "Necesita mucha estimulación",
+                    "Personalidad aventurera"
+                ],
+                reason: "Ideal para personas activas que quieren un gato con personalidad de aventurero. Su belleza exótica, inteligencia y energía lo hacen perfecto para quienes buscan una mascota única y estimulante.",
+                care: [
+                    "Mucho ejercicio y juegos diarios",
+                    "Espacios verticales para trepar",
+                    "Juguetes interactivos complejos",
+                    "Posible acceso supervisado al agua",
+                    "Estimulación mental constante"
+                ]
+            },
+            russian_blue: {
+                name: "Azul Ruso",
+                emoji: "🐈‍⬛",
+                type: "Gato",
+                characteristics: [
+                    "Muy tímido pero leal",
+                    "Pelo corto plateado hermoso",
+                    "Hipoalergénico natural",
+                    "Prefiere rutinas estables",
+                    "Inteligente pero reservado",
+                    "Excelente para personas tranquilas"
+                ],
+                reason: "Perfecto para personas tranquilas que sufren alergias leves. Su naturaleza reservada pero leal, combinada con su pelaje hipoalergénico, lo hace ideal para hogares silenciosos y personas sensibles.",
+                care: [
+                    "Cepillado semanal suave",
+                    "Ambiente tranquilo y rutinario",
+                    "Socialización gradual y paciente",
+                    "Juegos suaves y no invasivos",
+                    "Respeto por su espacio personal"
+                ]
+            },
+            sphynx_cat: {
+                name: "Gato Sphynx",
+                emoji: "🐱",
+                type: "Gato",
+                characteristics: [
+                    "Sin pelo, hipoalergénico",
+                    "Muy cariñoso y pegajoso",
+                    "Personalidad extrovertida",
+                    "Necesita protección del frío y sol",
+                    "Muy inteligente y juguetón",
+                    "Requiere baños regulares"
+                ],
+                reason: "Perfecto para personas con alergias severas que buscan un gato muy cariñoso. Su falta de pelo, personalidad extrovertida y necesidad de contacto físico lo hacen ideal para quienes quieren máxima interacción sin alergias.",
+                care: [
+                    "Baños semanales con productos especiales",
+                    "Protección solar y del frío",
+                    "Mucha interacción social diaria",
+                    "Ropa para gatos en climas fríos",
+                    "Dieta de alta calidad para piel saludable"
+                ]
+            },
+            scottish_fold: {
+                name: "Scottish Fold",
+                emoji: "🐱",
+                type: "Gato",
+                characteristics: [
+                    "Orejas dobladas características",
+                    "Muy tranquilo y dulce",
+                    "Excelente para apartamentos",
+                    "Bueno con niños y otros animales",
+                    "Personalidad relajada",
+                    "Propenso a problemas articulares"
+                ],
+                reason: "Ideal para personas que buscan un gato único y tranquilo. Sus orejas distintivas, naturaleza calmada y temperamento dulce lo hacen perfecto para hogares que valoran la tranquilidad y la compañía gentil.",
+                care: [
+                    "Cepillado regular del pelaje",
+                    "Revisiones veterinarias regulares",
+                    "Ejercicio suave para articulaciones",
+                    "Ambiente interior preferible",
+                    "Monitoreo de problemas articulares"
+                ]
+            },
+            abyssinian_cat: {
+                name: "Gato Abisinio",
+                emoji: "🐱",
+                type: "Gato",
+                characteristics: [
+                    "Muy activo y curioso",
+                    "Pelaje corto con patrón único",
+                    "Extremadamente inteligente",
+                    "Le gusta trepar y explorar",
+                    "Sociable pero independiente",
+                    "Muy juguetón toda la vida"
+                ],
+                reason: "Perfecto para personas activas que quieren un gato inteligente y aventurero. Su curiosidad infinita, energía y inteligencia lo hacen ideal para hogares dinámicos que pueden proporcionar mucha estimulación y exploración.",
+                care: [
+                    "Mucho ejercicio y juegos diarios",
+                    "Espacios verticales para trepar",
+                    "Juguetes interactivos variados",
+                    "Cepillado mínimo pero regular",
+                    "Estimulación mental constante"
+                ]
+            },
+            birman_cat: {
+                name: "Gato Birmano",
+                emoji: "🐱",
+                type: "Gato",
+                characteristics: [
+                    "Muy gentil y cariñoso",
+                    "Pelo semi-largo sedoso",
+                    "Ojos azules impresionantes",
+                    "Personalidad equilibrada",
+                    "Bueno con niños y otros animales",
+                    "No demasiado vocal"
+                ],
+                reason: "Ideal para familias que buscan un gato hermoso y equilibrado. Su naturaleza gentil, belleza excepcional y temperamento estable lo hacen perfecto para hogares con niños que valoran tanto la belleza como la tranquilidad.",
+                care: [
+                    "Cepillado regular para evitar nudos",
+                    "Limpieza ocasional de ojos",
+                    "Ejercicio moderado diario",
+                    "Ambiente interior seguro",
+                    "Dieta balanceada de alta calidad"
+                ]
+            },
+            bombay_cat: {
+                name: "Gato Bombay",
+                emoji: "🐈‍⬛",
+                type: "Gato",
+                characteristics: [
+                    "Pelaje negro brillante como pantera",
+                    "Muy cariñoso y pegajoso",
+                    "Personalidad similar a perros",
+                    "Inteligente y entrenable",
+                    "Bueno con niños",
+                    "Le gusta ser el centro de atención"
+                ],
+                reason: "Perfecto para personas que quieren un gato con personalidad de perro y apariencia de pantera. Su naturaleza cariñosa, inteligencia y belleza única lo hacen ideal para quienes buscan un compañero felino muy interactivo.",
+                care: [
+                    "Mucha interacción social diaria",
+                    "Cepillado semanal para brillo",
+                    "Juegos interactivos regulares",
+                    "Entrenamiento básico posible",
+                    "Atención y cariño constante"
+                ]
+            },
+            munchkin_cat: {
+                name: "Gato Munchkin",
+                emoji: "🐱",
+                type: "Gato",
+                characteristics: [
+                    "Patas cortas características",
+                    "Muy juguetón y curioso",
+                    "Personalidad dulce y amigable",
+                    "Bueno con niños y otros animales",
+                    "No puede saltar tan alto",
+                    "Muy adaptable"
+                ],
+                reason: "Ideal para personas que buscan un gato único y adorable con personalidad dulce. Sus patas cortas distintivas y naturaleza juguetona lo hacen perfecto para hogares que valoran la singularidad y la ternura.",
+                care: [
+                    "Ejercicio adaptado a sus limitaciones",
+                    "Rampas en lugar de saltos altos",
+                    "Cepillado regular según tipo de pelo",
+                    "Revisiones veterinarias regulares",
+                    "Juguetes a nivel del suelo"
+                ]
+            },
+            savannah_cat: {
+                name: "Gato Savannah",
+                emoji: "🐆",
+                type: "Gato",
+                characteristics: [
+                    "Muy grande y atlético",
+                    "Patrón de manchas salvaje",
+                    "Extremadamente inteligente",
+                    "Muy activo y aventurero",
+                    "Puede ser entrenado como perro",
+                    "Necesita mucho espacio"
+                ],
+                reason: "Perfecto para personas experimentadas que buscan un gato exótico y único. Su tamaño grande, inteligencia excepcional y apariencia salvaje lo hacen ideal para quienes quieren una mascota verdaderamente extraordinaria.",
+                care: [
+                    "Mucho ejercicio y espacio",
+                    "Estimulación mental constante",
+                    "Dieta de alta calidad",
+                    "Posible entrenamiento con correa",
+                    "Ambiente seguro pero amplio"
+                ]
+            },
+            oriental_shorthair: {
+                name: "Oriental de Pelo Corto",
+                emoji: "🐱",
+                type: "Gato",
+                characteristics: [
+                    "Muy vocal y comunicativo",
+                    "Extremadamente inteligente",
+                    "Cuerpo elegante y atlético",
+                    "Muy social y pegajoso",
+                    "Variedad de colores disponibles",
+                    "Personalidad extrovertida"
+                ],
+                reason: "Ideal para personas que quieren un gato muy interactivo y comunicativo. Su inteligencia excepcional, naturaleza vocal y necesidad de interacción social lo hacen perfecto para hogares donde siempre hay compañía.",
+                care: [
+                    "Mucha interacción social diaria",
+                    "Estimulación mental constante",
+                    "Cepillado mínimo pero regular",
+                    "Compañía frecuente necesaria",
+                    "Juegos interactivos variados"
+                ]
+            },
+            tonkinese_cat: {
+                name: "Gato Tonkinés",
+                emoji: "🐱",
+                type: "Gato",
+                characteristics: [
+                    "Muy cariñoso y social",
+                    "Inteligente y juguetón",
+                    "Pelaje corto sedoso",
+                    "Personalidad equilibrada",
+                    "Bueno con niños y otros animales",
+                    "Moderadamente vocal"
+                ],
+                reason: "Perfecto para familias que buscan un gato equilibrado y cariñoso. Su combinación de inteligencia, naturaleza social y temperamento estable lo hace ideal para hogares activos que valoran la interacción sin excesos.",
+                care: [
+                    "Interacción social regular",
+                    "Juegos diarios moderados",
+                    "Cepillado semanal",
+                    "Estimulación mental regular",
+                    "Ambiente familiar activo"
+                ]
+            },
+            chartreux_cat: {
+                name: "Gato Chartreux",
+                emoji: "🐈‍⬛",
+                type: "Gato",
+                characteristics: [
+                    "Pelaje azul-gris único",
+                    "Muy tranquilo y silencioso",
+                    "Inteligente pero reservado",
+                    "Leal a su familia",
+                    "Excelente cazador",
+                    "Personalidad gentil"
+                ],
+                reason: "Ideal para personas que buscan un gato tranquilo y leal con apariencia única. Su naturaleza silenciosa, lealtad y belleza distintiva lo hacen perfecto para hogares que valoran la compañía serena y elegante.",
+                care: [
+                    "Cepillado semanal del pelaje denso",
+                    "Ejercicio moderado diario",
+                    "Respeto por su naturaleza reservada",
+                    "Ambiente tranquilo preferible",
+                    "Juegos suaves y no invasivos"
+                ]
+            },
+            norwegian_forest: {
+                name: "Gato del Bosque Noruego",
+                emoji: "🐱",
+                type: "Gato",
+                characteristics: [
+                    "Grande y robusto",
+                    "Pelo largo resistente al agua",
+                    "Muy independiente pero cariñoso",
+                    "Excelente trepador",
+                    "Personalidad tranquila",
+                    "Bueno para climas fríos"
+                ],
+                reason: "Perfecto para personas en climas fríos que buscan un gato grande e independiente. Su naturaleza robusta, belleza natural y temperamento equilibrado lo hacen ideal para hogares que valoran la independencia con cariño ocasional.",
+                care: [
+                    "Cepillado regular del pelaje largo",
+                    "Espacios verticales para trepar",
+                    "Ejercicio moderado diario",
+                    "Protección en climas muy calurosos",
+                    "Respeto por su independencia"
+                ]
+            }
+        };
+
+        let currentQuestion = 0;
+        let answers = {};
+        let selectedOption = null;
+
+        function startQuiz() {
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('progressContainer').style.display = 'block';
+            document.getElementById('quizContainer').style.display = 'block';
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const question = questions[currentQuestion];
+            document.getElementById('questionTitle').textContent = question.title;
+            document.getElementById('questionSubtitle').textContent = question.subtitle;
+            
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option-card bg-gray-50 p-6 rounded-2xl border-2 border-transparent hover:border-blue-300';
+                optionDiv.innerHTML = `
+                    <div class="text-center">
+                        <div class="text-3xl mb-3">${option.emoji}</div>
+                        <p class="font-semibold text-gray-800">${option.text}</p>
+                    </div>
+                `;
+                optionDiv.onclick = () => selectOption(option.value, optionDiv);
+                container.appendChild(optionDiv);
+            });
+            
+            updateProgress();
+            selectedOption = null;
+            document.getElementById('nextButton').disabled = true;
+            document.getElementById('nextButton').className = "bg-gradient-to-r from-blue-500 to-purple-500 text-white px-8 py-3 rounded-full text-lg font-semibold hover:from-blue-600 hover:to-purple-600 transform hover:scale-105 transition-all duration-300 shadow-lg opacity-50 cursor-not-allowed";
+        }
+
+        function selectOption(value, element) {
+            // Remove selection from all options
+            document.querySelectorAll('.option-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Add selection to clicked option
+            element.classList.add('selected');
+            selectedOption = value;
+            
+            // Enable next button
+            document.getElementById('nextButton').disabled = false;
+            document.getElementById('nextButton').className = "bg-gradient-to-r from-blue-500 to-purple-500 text-white px-8 py-3 rounded-full text-lg font-semibold hover:from-blue-600 hover:to-purple-600 transform hover:scale-105 transition-all duration-300 shadow-lg";
+        }
+
+        function nextQuestion() {
+            if (!selectedOption) return;
+            
+            answers[currentQuestion] = selectedOption;
+            currentQuestion++;
+            
+            if (currentQuestion < questions.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('progressText').textContent = `Pregunta ${currentQuestion + 1} de ${questions.length}`;
+        }
+
+        function calculateResult() {
+            // Comprehensive scoring system for all 50 breeds
+            let scores = {};
+            
+            // Initialize all breeds with 0 score
+            Object.keys(petProfiles).forEach(breed => {
+                scores[breed] = 0;
+            });
+
+            // Question 0: Lifestyle
+            if (answers[0] === 'athletic') {
+                scores.husky += 5;
+                scores.border_collie += 5;
+                scores.weimaraner += 4;
+                scores.vizsla += 4;
+                scores.australian_shepherd += 4;
+                scores.labrador += 4;
+                scores.dalmatian += 4;
+                scores.german_shepherd += 3;
+                scores.bengal_cat += 3;
+                scores.abyssinian_cat += 2;
+                scores.savannah_cat += 3;
+            } else if (answers[0] === 'active') {
+                scores.labrador += 4;
+                scores.golden_retriever += 4;
+                scores.german_shepherd += 3;
+                scores.boxer += 3;
+                scores.border_collie += 3;
+                scores.beagle += 3;
+                scores.maine_coon += 2;
+                scores.bengal_cat += 2;
+                scores.abyssinian_cat += 3;
+            } else if (answers[0] === 'moderate') {
+                scores.golden_retriever += 3;
+                scores.pug += 3;
+                scores.cocker_spaniel += 3;
+                scores.maine_coon += 3;
+                scores.siamese_cat += 2;
+                scores.british_shorthair += 2;
+                scores.beagle += 2;
+                scores.boxer += 2;
+            } else if (answers[0] === 'sedentary') {
+                scores.persian_cat += 5;
+                scores.ragdoll += 5;
+                scores.british_shorthair += 4;
+                scores.french_bulldog += 4;
+                scores.bulldog_ingles += 4;
+                scores.russian_blue += 3;
+                scores.scottish_fold += 3;
+                scores.shih_tzu += 3;
+                scores.maltese += 3;
+            }
+
+            // Question 1: Work hours
+            if (answers[1] === 'home_always') {
+                scores.siamese_cat += 5;
+                scores.sphynx_cat += 4;
+                scores.oriental_shorthair += 4;
+                scores.border_collie += 3;
+                scores.husky += 3;
+                scores.vizsla += 4;
+                scores.bombay_cat += 3;
+            } else if (answers[1] === 'part_time') {
+                scores.golden_retriever += 3;
+                scores.labrador += 3;
+                scores.maine_coon += 3;
+                scores.pug += 2;
+                scores.ragdoll += 2;
+                scores.tonkinese_cat += 2;
+            } else if (answers[1] === 'full_time') {
+                scores.british_shorthair += 4;
+                scores.french_bulldog += 3;
+                scores.persian_cat += 3;
+                scores.russian_blue += 4;
+                scores.ragdoll += 2;
+                scores.scottish_fold += 3;
+            } else if (answers[1] === 'long_hours') {
+                scores.british_shorthair += 5;
+                scores.russian_blue += 5;
+                scores.persian_cat += 4;
+                scores.norwegian_forest += 3;
+                scores.chartreux_cat += 3;
+                // Penalize high-maintenance breeds
+                scores.siamese_cat -= 3;
+                scores.border_collie -= 4;
+                scores.husky -= 4;
+                scores.vizsla -= 3;
+            }
+
+            // Question 2: Housing
+            if (answers[2] === 'large_house') {
+                scores.husky += 5;
+                scores.german_shepherd += 4;
+                scores.great_dane += 4;
+                scores.saint_bernard += 4;
+                scores.newfoundland += 4;
+                scores.labrador += 3;
+                scores.golden_retriever += 3;
+                scores.border_collie += 3;
+                scores.maine_coon += 2;
+                scores.savannah_cat += 3;
+            } else if (answers[2] === 'medium_house') {
+                scores.golden_retriever += 3;
+                scores.labrador += 3;
+                scores.german_shepherd += 2;
+                scores.pug += 3;
+                scores.maine_coon += 3;
+                scores.boxer += 3;
+                scores.beagle += 3;
+            } else if (answers[2] === 'large_apt') {
+                scores.french_bulldog += 3;
+                scores.pug += 3;
+                scores.maine_coon += 4;
+                scores.siamese_cat += 3;
+                scores.british_shorthair += 2;
+                scores.cocker_spaniel += 2;
+            } else if (answers[2] === 'small_apt') {
+                scores.chihuahua += 5;
+                scores.french_bulldog += 4;
+                scores.british_shorthair += 4;
+                scores.persian_cat += 4;
+                scores.ragdoll += 3;
+                scores.russian_blue += 3;
+                scores.yorkshire_terrier += 4;
+                scores.maltese += 4;
+                scores.sphynx_cat += 3;
+                // Penalize large breeds
+                scores.husky -= 4;
+                scores.german_shepherd -= 3;
+                scores.great_dane -= 5;
+                scores.saint_bernard -= 5;
+            }
+
+            // Question 3: Experience
+            if (answers[3] === 'expert') {
+                scores.border_collie += 5;
+                scores.husky += 5;
+                scores.german_shepherd += 4;
+                scores.rottweiler += 4;
+                scores.doberman += 4;
+                scores.akita += 4;
+                scores.bengal_cat += 3;
+                scores.savannah_cat += 4;
+                scores.siamese_cat += 2;
+            } else if (answers[3] === 'experienced') {
+                scores.golden_retriever += 4;
+                scores.labrador += 3;
+                scores.german_shepherd += 2;
+                scores.maine_coon += 3;
+                scores.siamese_cat += 2;
+                scores.weimaraner += 3;
+                scores.vizsla += 3;
+            } else if (answers[3] === 'basic') {
+                scores.pug += 4;
+                scores.british_shorthair += 3;
+                scores.french_bulldog += 3;
+                scores.golden_retriever += 2;
+                scores.ragdoll += 2;
+                scores.beagle += 3;
+                scores.cocker_spaniel += 2;
+            } else if (answers[3] === 'beginner') {
+                scores.british_shorthair += 5;
+                scores.ragdoll += 5;
+                scores.persian_cat += 4;
+                scores.french_bulldog += 3;
+                scores.russian_blue += 3;
+                scores.scottish_fold += 3;
+                scores.shih_tzu += 3;
+                scores.maltese += 3;
+                // Penalize difficult breeds
+                scores.border_collie -= 4;
+                scores.husky -= 4;
+                scores.german_shepherd -= 3;
+                scores.akita -= 4;
+            }
+
+            // Question 4: Budget
+            if (answers[4] === 'premium') {
+                scores.german_shepherd += 3;
+                scores.golden_retriever += 3;
+                scores.persian_cat += 5;
+                scores.maine_coon += 3;
+                scores.bengal_cat += 4;
+                scores.savannah_cat += 5;
+                scores.sphynx_cat += 3;
+                scores.great_dane += 3;
+            } else if (answers[4] === 'high') {
+                scores.labrador += 3;
+                scores.golden_retriever += 2;
+                scores.maine_coon += 3;
+                scores.ragdoll += 2;
+                scores.siamese_cat += 2;
+                scores.boxer += 2;
+            } else if (answers[4] === 'medium') {
+                scores.pug += 3;
+                scores.british_shorthair += 4;
+                scores.french_bulldog += 2;
+                scores.siamese_cat += 2;
+                scores.russian_blue += 2;
+                scores.beagle += 3;
+            } else if (answers[4] === 'basic') {
+                scores.british_shorthair += 5;
+                scores.chihuahua += 4;
+                scores.russian_blue += 4;
+                scores.yorkshire_terrier += 3;
+                // Penalize expensive breeds
+                scores.persian_cat -= 3;
+                scores.german_shepherd -= 2;
+                scores.bengal_cat -= 3;
+                scores.savannah_cat -= 4;
+            }
+
+            // Question 5: Type of companionship
+            if (answers[5] === 'adventure_buddy') {
+                scores.labrador += 5;
+                scores.husky += 5;
+                scores.border_collie += 4;
+                scores.german_shepherd += 3;
+                scores.weimaraner += 4;
+                scores.vizsla += 4;
+                scores.bengal_cat += 3;
+                scores.abyssinian_cat += 2;
+            } else if (answers[5] === 'emotional_support') {
+                scores.golden_retriever += 5;
+                scores.ragdoll += 5;
+                scores.persian_cat += 4;
+                scores.maine_coon += 3;
+                scores.chihuahua += 3;
+                scores.sphynx_cat += 4;
+                scores.bombay_cat += 3;
+            } else if (answers[5] === 'guardian') {
+                scores.german_shepherd += 5;
+                scores.rottweiler += 5;
+                scores.doberman += 4;
+                scores.akita += 4;
+                scores.golden_retriever += 2;
+                scores.labrador += 2;
+            } else if (answers[5] === 'calm_presence') {
+                scores.british_shorthair += 5;
+                scores.persian_cat += 4;
+                scores.russian_blue += 4;
+                scores.ragdoll += 3;
+                scores.french_bulldog += 3;
+                scores.scottish_fold += 3;
+                scores.chartreux_cat += 3;
+            }
+
+            // Question 6: Noise tolerance
+            if (answers[6] === 'high_tolerance') {
+                scores.siamese_cat += 5;
+                scores.oriental_shorthair += 4;
+                scores.husky += 4;
+                scores.chihuahua += 3;
+                scores.bengal_cat += 2;
+                scores.beagle += 3;
+            } else if (answers[6] === 'medium_tolerance') {
+                scores.golden_retriever += 3;
+                scores.labrador += 2;
+                scores.pug += 3;
+                scores.maine_coon += 2;
+                scores.boxer += 2;
+            } else if (answers[6] === 'low_tolerance') {
+                scores.british_shorthair += 4;
+                scores.persian_cat += 3;
+                scores.ragdoll += 3;
+                scores.french_bulldog += 2;
+                scores.russian_blue += 3;
+                scores.scottish_fold += 3;
+            } else if (answers[6] === 'very_low') {
+                scores.persian_cat += 5;
+                scores.ragdoll += 5;
+                scores.british_shorthair += 4;
+                scores.russian_blue += 4;
+                scores.chartreux_cat += 4;
+                scores.norwegian_forest += 3;
+                // Penalize vocal breeds
+                scores.siamese_cat -= 4;
+                scores.husky -= 3;
+                scores.chihuahua -= 3;
+                scores.beagle -= 2;
+            }
+
+            // Question 7: Health restrictions
+            if (answers[7] === 'no_restrictions') {
+                // No penalties or bonuses
+            } else if (answers[7] === 'mild_allergies') {
+                scores.british_shorthair += 3;
+                scores.russian_blue += 3;
+                scores.siamese_cat += 2;
+                scores.abyssinian_cat += 2;
+                // Slight penalty for long-haired
+                scores.persian_cat -= 2;
+                scores.maine_coon -= 1;
+                scores.ragdoll -= 1;
+            } else if (answers[7] === 'severe_allergies') {
+                scores.russian_blue += 5;
+                scores.sphynx_cat += 5;
+                scores.british_shorthair += 4;
+                scores.siamese_cat += 3;
+                scores.schnauzer += 3;
+                scores.maltese += 3;
+                // Heavy penalty for long-haired breeds
+                scores.persian_cat -= 4;
+                scores.maine_coon -= 3;
+                scores.ragdoll -= 3;
+                scores.golden_retriever -= 3;
+                scores.german_shepherd -= 2;
+            } else if (answers[7] === 'physical_limits') {
+                scores.persian_cat += 5;
+                scores.ragdoll += 5;
+                scores.british_shorthair += 4;
+                scores.french_bulldog += 3;
+                scores.russian_blue += 3;
+                scores.scottish_fold += 3;
+                // Penalize high-energy breeds
+                scores.husky -= 4;
+                scores.border_collie -= 4;
+                scores.labrador -= 3;
+                scores.weimaraner -= 3;
+            }
+
+            // Question 8: Other pets
+            if (answers[8] === 'multiple_pets') {
+                scores.golden_retriever += 4;
+                scores.labrador += 3;
+                scores.maine_coon += 3;
+                scores.ragdoll += 3;
+                scores.british_shorthair += 2;
+                scores.beagle += 3;
+            } else if (answers[8] === 'one_dog') {
+                scores.golden_retriever += 3;
+                scores.labrador += 3;
+                scores.pug += 2;
+                scores.maine_coon += 2;
+                scores.ragdoll += 2;
+            } else if (answers[8] === 'one_cat') {
+                scores.maine_coon += 3;
+                scores.ragdoll += 3;
+                scores.british_shorthair += 2;
+                scores.golden_retriever += 2;
+                scores.labrador += 1;
+            } else if (answers[8] === 'no_pets') {
+                scores.chihuahua += 3;
+                scores.siamese_cat += 2;
+                scores.akita += 2;
+                // Slight bonus for independent breeds
+                scores.persian_cat += 1;
+                scores.russian_blue += 1;
+            }
+
+            // Question 9: Children
+            if (answers[9] === 'young_kids') {
+                scores.golden_retriever += 5;
+                scores.labrador += 5;
+                scores.ragdoll += 4;
+                scores.maine_coon += 3;
+                scores.pug += 3;
+                scores.beagle += 3;
+                scores.newfoundland += 4;
+                scores.saint_bernard += 4;
+                // Penalize breeds that might not be good with small kids
+                scores.chihuahua -= 3;
+                scores.husky -= 2;
+                scores.akita -= 3;
+            } else if (answers[9] === 'school_kids') {
+                scores.golden_retriever += 4;
+                scores.labrador += 4;
+                scores.german_shepherd += 3;
+                scores.maine_coon += 3;
+                scores.pug += 2;
+                scores.boxer += 3;
+            } else if (answers[9] === 'teenagers') {
+                scores.border_collie += 3;
+                scores.german_shepherd += 2;
+                scores.siamese_cat += 2;
+                scores.bengal_cat += 2;
+                scores.husky += 2;
+            } else if (answers[9] === 'adults_only') {
+                scores.chihuahua += 4;
+                scores.persian_cat += 3;
+                scores.russian_blue += 3;
+                scores.siamese_cat += 2;
+                scores.akita += 2;
+            }
+
+            // Question 10: Training importance
+            if (answers[10] === 'high_training') {
+                scores.border_collie += 5;
+                scores.german_shepherd += 5;
+                scores.golden_retriever += 4;
+                scores.labrador += 4;
+                scores.doberman += 4;
+                scores.siamese_cat += 3;
+                scores.bengal_cat += 2;
+            } else if (answers[10] === 'medium_training') {
+                scores.golden_retriever += 3;
+                scores.labrador += 3;
+                scores.pug += 2;
+                scores.maine_coon += 2;
+                scores.german_shepherd += 2;
+                scores.cocker_spaniel += 2;
+            } else if (answers[10] === 'low_training') {
+                scores.british_shorthair += 3;
+                scores.french_bulldog += 2;
+                scores.pug += 2;
+                scores.ragdoll += 2;
+                scores.persian_cat += 1;
+            } else if (answers[10] === 'no_training') {
+                scores.persian_cat += 5;
+                scores.ragdoll += 4;
+                scores.british_shorthair += 4;
+                scores.russian_blue += 3;
+                scores.french_bulldog += 2;
+                scores.scottish_fold += 2;
+            }
+
+            // Question 11: Daily care time
+            if (answers[11] === 'high_time') {
+                scores.border_collie += 5;
+                scores.husky += 5;
+                scores.german_shepherd += 4;
+                scores.persian_cat += 4;
+                scores.maine_coon += 3;
+                scores.weimaraner += 4;
+                scores.sphynx_cat += 3;
+            } else if (answers[11] === 'medium_time') {
+                scores.golden_retriever += 4;
+                scores.labrador += 3;
+                scores.maine_coon += 3;
+                scores.siamese_cat += 2;
+                scores.bengal_cat += 2;
+                scores.cocker_spaniel += 2;
+            } else if (answers[11] === 'low_time') {
+                scores.pug += 4;
+                scores.british_shorthair += 4;
+                scores.french_bulldog += 3;
+                scores.ragdoll += 2;
+                scores.russian_blue += 3;
+            } else if (answers[11] === 'minimal_time') {
+                scores.british_shorthair += 5;
+                scores.russian_blue += 5;
+                scores.persian_cat += 2;
+                scores.chihuahua += 3;
+                scores.scottish_fold += 3;
+                // Penalize high-maintenance breeds
+                scores.border_collie -= 4;
+                scores.husky -= 4;
+                scores.german_shepherd -= 3;
+                scores.sphynx_cat -= 2;
+            }
+
+            // Question 12: Climate
+            if (answers[12] === 'very_hot') {
+                scores.chihuahua += 4;
+                scores.siamese_cat += 3;
+                scores.bengal_cat += 3;
+                scores.sphynx_cat += 2;
+                // Penalize cold-weather breeds
+                scores.husky -= 5;
+                scores.german_shepherd -= 3;
+                scores.maine_coon -= 2;
+                scores.persian_cat -= 2;
+                scores.saint_bernard -= 4;
+                scores.newfoundland -= 4;
+            } else if (answers[12] === 'warm') {
+                scores.french_bulldog += 1;
+                scores.british_shorthair += 2;
+                scores.siamese_cat += 2;
+                scores.husky -= 3;
+                scores.saint_bernard -= 2;
+            } else if (answers[12] === 'temperate') {
+                // Most breeds do well in temperate climates
+                scores.golden_retriever += 1;
+                scores.labrador += 1;
+                scores.british_shorthair += 1;
+            } else if (answers[12] === 'cold') {
+                scores.husky += 5;
+                scores.german_shepherd += 4;
+                scores.maine_coon += 4;
+                scores.golden_retriever += 3;
+                scores.persian_cat += 2;
+                scores.saint_bernard += 5;
+                scores.newfoundland += 5;
+                scores.norwegian_forest += 4;
+                // Penalize heat-sensitive breeds
+                scores.french_bulldog -= 3;
+                scores.pug -= 2;
+                scores.chihuahua -= 3;
+                scores.sphynx_cat -= 3;
+            }
+
+            // Question 13: Social level
+            if (answers[13] === 'very_social') {
+                scores.golden_retriever += 5;
+                scores.labrador += 5;
+                scores.pug += 4;
+                scores.maine_coon += 3;
+                scores.siamese_cat += 3;
+                scores.boxer += 3;
+                scores.beagle += 3;
+            } else if (answers[13] === 'social') {
+                scores.golden_retriever += 3;
+                scores.labrador += 2;
+                scores.pug += 2;
+                scores.ragdoll += 2;
+                scores.british_shorthair += 1;
+            } else if (answers[13] === 'somewhat_social') {
+                scores.british_shorthair += 3;
+                scores.french_bulldog += 2;
+                scores.persian_cat += 2;
+                scores.russian_blue += 2;
+            } else if (answers[13] === 'private') {
+                scores.russian_blue += 5;
+                scores.persian_cat += 4;
+                scores.british_shorthair += 3;
+                scores.chihuahua += 3;
+                scores.akita += 3;
+                scores.chartreux_cat += 3;
+                // Slight penalty for very social breeds
+                scores.golden_retriever -= 2;
+                scores.labrador -= 2;
+            }
+
+            // Question 14: Main motivation
+            if (answers[14] === 'emotional') {
+                scores.golden_retriever += 5;
+                scores.ragdoll += 5;
+                scores.persian_cat += 4;
+                scores.chihuahua += 4;
+                scores.maine_coon += 3;
+                scores.sphynx_cat += 4;
+                scores.bombay_cat += 3;
+            } else if (answers[14] === 'fitness') {
+                scores.labrador += 5;
+                scores.husky += 5;
+                scores.border_collie += 4;
+                scores.german_shepherd += 3;
+                scores.bengal_cat += 3;
+                scores.weimaraner += 4;
+                scores.vizsla += 4;
+            } else if (answers[14] === 'security') {
+                scores.german_shepherd += 5;
+                scores.rottweiler += 5;
+                scores.doberman += 4;
+                scores.akita += 4;
+                scores.golden_retriever += 2;
+                scores.labrador += 1;
+            } else if (answers[14] === 'education') {
+                scores.golden_retriever += 4;
+                scores.labrador += 4;
+                scores.ragdoll += 3;
+                scores.maine_coon += 3;
+                scores.british_shorthair += 2;
+                scores.beagle += 2;
+            }
+
+            // Find the breed with highest score
+            let maxScore = 0;
+            let resultBreed = 'british_shorthair';
+            
+            for (let breed in scores) {
+                if (scores[breed] > maxScore) {
+                    maxScore = scores[breed];
+                    resultBreed = breed;
+                }
+            }
+
+            return resultBreed;
+        }
+
+        function showResults() {
+            const result = calculateResult();
+            const pet = petProfiles[result];
+            
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('progressContainer').style.display = 'none';
+            document.getElementById('resultsScreen').style.display = 'block';
+            
+            document.getElementById('resultEmoji').textContent = pet.emoji;
+            document.getElementById('resultBreed').textContent = pet.name;
+            document.getElementById('resultReason').textContent = pet.reason;
+            
+            const characteristicsList = document.getElementById('resultCharacteristics');
+            characteristicsList.innerHTML = '';
+            pet.characteristics.forEach(char => {
+                const li = document.createElement('li');
+                li.className = 'flex items-center text-gray-700';
+                li.innerHTML = `<span class="text-green-500 mr-2">✓</span> ${char}`;
+                characteristicsList.appendChild(li);
+            });
+            
+            const careList = document.getElementById('resultCare');
+            careList.innerHTML = '';
+            pet.care.forEach(care => {
+                const li = document.createElement('li');
+                li.className = 'flex items-center text-gray-700';
+                li.innerHTML = `<span class="text-blue-500 mr-2">•</span> ${care}`;
+                careList.appendChild(li);
+            });
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            answers = {};
+            selectedOption = null;
+            
+            document.getElementById('resultsScreen').style.display = 'none';
+            document.getElementById('startScreen').style.display = 'block';
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'986b7b43826b8bb1',t:'MTc1OTE0ODkxOC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
